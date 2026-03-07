@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OVERSIGHT-GS – Test Console</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+    <style>
+      body {
+        background-color: #f8f9fa;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+
+      .header-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .header-section h1 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .header-section p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+      }
+
+      .user-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+
+      .test-card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        margin-bottom: 1.5rem;
+      }
+
+      .test-card .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+      }
+
+      .test-result {
+        font-family: 'Courier New', monospace;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        padding: 1rem;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 10px;
+      }
+
+      .status-success { background-color: #d4edda; color: #155724; }
+      .status-error { background-color: #f8d7da; color: #721c24; }
+      .status-warning { background-color: #fff3cd; color: #856404; }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: transform 0.2s;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 50px;
+      }
+
+      .alert {
+        border: none;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h1>OVERSIGHT-GS – Test Console</h1>
+            <p class="mb-0">Comprehensive test suite for security check functionality</p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <div class="user-badge">
+              User:
+              <?= userEmail || 'Anonymous' ?>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+      <!-- Test Controls -->
+      <div class="card">
+        <div class="card-header">
+          Test Controls
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="agentNameInput" class="form-label">Agent Name</label>
+                <input type="text" class="form-control" id="agentNameInput"
+                       placeholder="OpenClaw_Analyzer" value="OpenClaw_Analyzer">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Test Actions</label>
+                <div>
+                  <button class="btn btn-primary me-2" id="btnRunAllTests">
+                    Run All Tests
+                  </button>
+                  <button class="btn btn-outline-secondary me-2" id="btnPingBackend">
+                    Ping Server
+                  </button>
+                  <button class="btn btn-success me-2" id="btnFinalDeployCheck">
+                    Final Deploy Check
+                  </button>
+                  <button class="btn btn-danger me-2" id="btnEnvironmentAudit">
+                    Environment & Transport Audit
+                  </button>
+                  <button class="btn btn-info me-2" id="btnLiveTestStream">
+                    Live Test Stream
+                  </button>
+                  <button class="btn btn-outline-secondary me-2" id="btnCopyReport">
+                    📋 Copy Report
+                  </button>
+                  <button class="btn btn-outline-secondary" id="btnClearResults">
+                    Clear Results
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div id="testStatus" class="text-muted small">
+                Test status will appear here...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Results -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card test-card">
+            <div class="card-header">
+              Test 1: Ping Backend (Connection Stability)
+            </div>
+            <div class="card-body">
+              <p class="card-text">Tests basic connectivity to the server.</p>
+              <button class="btn btn-outline-primary" id="btnTest1">
+                Run Test 1
+              </button>
+              <div class="mt-3">
+                <strong>Expected:</strong> <code>{ success: true, echo: "pong", timestamp: "..." }</code>
+              </div>
+              <div class="mt-3">
+                <span id="test1Status" class="status-badge">Not run</span>
+              </div>
+              <div class="mt-3">
+                <pre id="test1Result" class="test-result">Click "Run Test 1" to see results...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card test-card">
+            <div class="card-header">
+              Test 2: Main Case - OpenClaw_Analyzer
+            </div>
+            <div class="card-body">
+              <p class="card-text">Tests the main security check functionality with a valid agent.</p>
+              <button class="btn btn-outline-primary" id="btnTest2">
+                Run Test 2
+              </button>
+              <div class="mt-3">
+                <strong>Expected:</strong> <code>{ success: true, score: 10, riskLevel: "LOW", ... }</code>
+              </div>
+              <div class="mt-3">
+                <span id="test2Status" class="status-badge">Not run</span>
+              </div>
+              <div class="mt-3">
+                <pre id="test2Result" class="test-result">Click "Run Test 2" to see results...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card test-card">
+            <div class="card-header">
+              Test 3: Input Validation - Empty Agent
+            </div>
+            <div class="card-body">
+              <p class="card-text">Tests validation when no agent name is provided.</p>
+              <button class="btn btn-outline-primary" id="btnTest3">
+                Run Test 3
+              </button>
+              <div class="mt-3">
+                <strong>Expected:</strong> <code>{ success: false, error: "Invalid agent name." }</code>
+              </div>
+              <div class="mt-3">
+                <span id="test3Status" class="status-badge">Not run</span>
+              </div>
+              <div class="mt-3">
+                <pre id="test3Result" class="test-result">Click "Run Test 3" to see results...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card test-card">
+            <div class="card-header">
+              Test 4: Edge Case - Non-existent Agent
+            </div>
+            <div class="card-body">
+              <p class="card-text">Tests behavior with a non-existent agent name.</p>
+              <button class="btn btn-outline-primary" id="btnTest4">
+                Run Test 4
+              </button>
+              <div class="mt-3">
+                <strong>Expected:</strong> <code>{ success: false, error: "No summary returned for agent: ..." }</code>
+              </div>
+              <div class="mt-3">
+                <span id="test4Status" class="status-badge">Not run</span>
+              </div>
+              <div class="mt-3">
+                <pre id="test4Result" class="test-result">Click "Run Test 4" to see results...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card test-card">
+            <div class="card-header">
+              Test 5: Ping Backend (Connection Stability - 2nd)
+            </div>
+            <div class="card-body">
+              <p class="card-text">Second ping test to verify connection stability.</p>
+              <button class="btn btn-outline-primary" id="btnTest5">
+                Run Test 5
+              </button>
+              <div class="mt-3">
+                <strong>Expected:</strong> <code>{ success: true, echo: "pong", timestamp: "..." }</code>
+              </div>
+              <div class="mt-3">
+                <span id="test5Status" class="status-badge">Not run</span>
+              </div>
+              <div class="mt-3">
+                <pre id="test5Result" class="test-result">Click "Run Test 5" to see results...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="card">
+        <div class="card-header">
+          Test Summary
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="alert alert-info">
+                <strong>Test Instructions:</strong>
+                <ul class="mb-0">
+                  <li>Run each test individually or use "Run All Tests"</li>
+                  <li>Check the <code><pre></code> element for exact output</li>
+                  <li>Verify PASS/FAIL status for each test</li>
+                  <li>For Test 2, ensure you get <code>success: true, score: 10, riskLevel: LOW</code></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-warning">
+                <strong>Debugging:</strong>
+                <ul class="mb-0">
+                  <li>If Test 2 returns <code>null</code> or <code>success: false</code>, check the error message</li>
+                  <li>The error text will indicate where the last bug is located</li>
+                  <li>Use the exact error message to identify the issue in WebApp.gs</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Environment Blocker Instructions -->
+          <div class="row">
+            <div class="col-12">
+              <div class="alert alert-danger">
+                <strong>⚠️ Environment Blocker Instructions:</strong>
+                <ul class="mb-0">
+                  <li><strong>PageTransport Issues:</strong> If you see "PageTransport is not defined" errors, this indicates a dependency conflict. The test suite includes automatic detection and warnings.</li>
+                  <li><strong>Empty Data Problems:</strong> If tests return empty or null data, run the "Environment & Transport Audit" to diagnose transport layer issues.</li>
+                  <li><strong>Browser Compatibility:</strong> Ensure you're using a modern browser with JavaScript enabled and cookies allowed.</li>
+                  <li><strong>Network Issues:</strong> Check your internet connection and ensure the Google Apps Script server is accessible.</li>
+                  <li><strong>Session Problems:</strong> If tests fail due to authentication, try refreshing the page or checking your Google account session.</li>
+                  <li><strong>Clear Cache:</strong> If issues persist, clear your browser cache and cookies, then refresh the page.</li>
+                  <li><strong>Use Audit Tools:</strong> The "Environment & Transport Audit" and "Live Test Stream" provide detailed diagnostics for environment issues.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-12">
+              <div id="summaryStatus" class="text-muted">
+                Summary will appear here after running tests...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      (function ensureCorrectHost() {
+        var host = window.location.host || '';
+        if (!host.includes('script.googleusercontent.com')) {
+          console.warn('Not running in deployed Web App context, google.script.run may not work here.');
+        }
+      })();
+
+      function setTestStatus(testId, status, isSuccess) {
+        var statusEl = document.getElementById(testId + 'Status');
+        if (statusEl) {
+          statusEl.textContent = status;
+          statusEl.className = 'status-badge ' + (isSuccess ? 'status-success' : isSuccess === false ? 'status-error' : 'status-warning');
+        }
+      }
+
+      function setTestResult(testId, result) {
+        var resultEl = document.getElementById(testId + 'Result');
+        if (resultEl) {
+          resultEl.textContent = result;
+        }
+      }
+
+      function setTestStatusText(text) {
+        var el = document.getElementById('testStatus');
+        if (el) el.textContent = text;
+      }
+
+      function setSummaryStatus(text) {
+        var el = document.getElementById('summaryStatus');
+        if (el) el.textContent = text;
+      }
+
+      function showError(message) {
+        var alertEl = document.getElementById('errorAlert');
+        var msgEl = document.getElementById('errorMessage');
+        if (!alertEl || !msgEl) return;
+        msgEl.textContent = message || 'Unexpected error';
+        alertEl.classList.remove('d-none');
+      }
+
+      function hideError() {
+        var alertEl = document.getElementById('errorAlert');
+        if (!alertEl) return;
+        alertEl.classList.add('d-none');
+      }
+
+      function runPingTest(testId) {
+        setTestStatus(testId, 'Running...', null);
+        setTestResult(testId, 'Executing ping test...');
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            setTestResult(testId, resultText);
+            
+            if (res && res.success === true && res.echo === 'pong') {
+              setTestStatus(testId, 'PASS', true);
+            } else {
+              setTestStatus(testId, 'FAIL', false);
+            }
+          })
+          .withFailureHandler(function (err) {
+            setTestResult(testId, 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err)));
+            setTestStatus(testId, 'FAIL', false);
+          })
+          .pingBackend('test from console');
+      }
+
+      function runSecurityCheckTest(testId, agentName) {
+        setTestStatus(testId, 'Running...', null);
+        setTestResult(testId, 'Executing security check...');
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            setTestResult(testId, resultText);
+            
+            if (res && res.success === true && res.score === 10 && res.riskLevel === 'LOW') {
+              setTestStatus(testId, 'PASS', true);
+            } else if (res && res.success === false) {
+              setTestStatus(testId, 'FAIL', false);
+            } else {
+              setTestStatus(testId, 'UNEXPECTED', null);
+            }
+          })
+          .withFailureHandler(function (err) {
+            setTestResult(testId, 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err)));
+            setTestStatus(testId, 'FAIL', false);
+          })
+          .runSecurityCheck(agentName);
+      }
+
+      function runInputValidationTest(testId) {
+        setTestStatus(testId, 'Running...', null);
+        setTestResult(testId, 'Executing input validation test...');
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            setTestResult(testId, resultText);
+            
+            if (res && res.success === false && res.error === 'Invalid agent name.') {
+              setTestStatus(testId, 'PASS', true);
+            } else {
+              setTestStatus(testId, 'FAIL', false);
+            }
+          })
+          .withFailureHandler(function (err) {
+            setTestResult(testId, 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err)));
+            setTestStatus(testId, 'FAIL', false);
+          })
+          .runSecurityCheck('');
+      }
+
+      function runEdgeCaseTest(testId) {
+        setTestStatus(testId, 'Running...', null);
+        setTestResult(testId, 'Executing edge case test...');
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            setTestResult(testId, resultText);
+            
+            if (res && res.success === false && res.error.includes('No summary returned for agent:')) {
+              setTestStatus(testId, 'PASS', true);
+            } else {
+              setTestStatus(testId, 'FAIL', false);
+            }
+          })
+          .withFailureHandler(function (err) {
+            setTestResult(testId, 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err)));
+            setTestStatus(testId, 'FAIL', false);
+          })
+          .runSecurityCheck('NonExistentAgent123');
+      }
+
+      function runAllTests() {
+        setTestStatusText('Running all tests...');
+        
+        // Test 1: Ping Backend
+        setTimeout(() => runPingTest('test1'), 100);
+        
+        // Test 2: Main Case
+        setTimeout(() => runSecurityCheckTest('test2', 'OpenClaw_Analyzer'), 500);
+        
+        // Test 3: Input Validation
+        setTimeout(() => runInputValidationTest('test3'), 900);
+        
+        // Test 4: Edge Case
+        setTimeout(() => runEdgeCaseTest('test4'), 1300);
+        
+        // Test 5: Ping Backend (2nd)
+        setTimeout(() => runPingTest('test5'), 1700);
+        
+        // Summary update
+        setTimeout(() => {
+          setTestStatusText('All tests completed. Check individual results above.');
+          updateSummary();
+        }, 2100);
+      }
+
+      function updateSummary() {
+        var tests = ['test1', 'test2', 'test3', 'test4', 'test5'];
+        var passCount = 0;
+        var failCount = 0;
+        
+        tests.forEach(function(testId) {
+          var statusEl = document.getElementById(testId + 'Status');
+          if (statusEl) {
+            var statusText = statusEl.textContent;
+            if (statusText === 'PASS') passCount++;
+            else if (statusText === 'FAIL') failCount++;
+          }
+        });
+        
+        setSummaryStatus('Tests completed: ' + passCount + ' PASS, ' + failCount + ' FAIL. ' +
+                       'For Test 2, ensure you get success: true, score: 10, riskLevel: LOW.');
+      }
+
+      function runFinalDeployCheck() {
+        setTestStatusText('Running Final Deploy Check...');
+        
+        // Create a dedicated result area for the final deploy check
+        var finalCheckResult = document.createElement('div');
+        finalCheckResult.className = 'card mt-3';
+        finalCheckResult.innerHTML = `
+          <div class="card-header">
+            Final Deploy Check Results
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <strong>UI Bridge Test:</strong> Simulating exact frontend call to runSecurityCheck("OpenClaw_Analyzer")
+            </div>
+            <div class="alert alert-warning">
+              <strong>JSON Serialization Check:</strong> Testing JSON.stringify() and JSON.parse() round-trip
+            </div>
+            <div class="alert alert-success">
+              <strong>Deployment Readiness:</strong> Validating all UI requirements are met
+            </div>
+            <pre id="finalDeployResult" class="test-result">Executing UI Bridge Test...</pre>
+            <div class="mt-3">
+              <span id="finalDeployStatus" class="status-badge">Running...</span>
+            </div>
+          </div>
+        `;
+        
+        // Add to summary section
+        var summaryCard = document.querySelector('.card .card-body #summaryStatus').closest('.card');
+        summaryCard.parentNode.insertBefore(finalCheckResult, summaryCard.nextSibling);
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            var finalResultEl = document.getElementById('finalDeployResult');
+            var finalStatusEl = document.getElementById('finalDeployStatus');
+            
+            if (finalResultEl) {
+              finalResultEl.textContent = resultText;
+            }
+            
+            if (res && res.success) {
+              if (finalStatusEl) {
+                finalStatusEl.textContent = 'DEPLOYMENT READY';
+                finalStatusEl.className = 'status-badge status-success';
+              }
+              setTestStatusText('Final Deploy Check PASSED - Ready for deployment!');
+            } else {
+              if (finalStatusEl) {
+                finalStatusEl.textContent = 'DEPLOYMENT BLOCKED';
+                finalStatusEl.className = 'status-badge status-error';
+              }
+              setTestStatusText('Final Deploy Check FAILED - Fix issues before deployment');
+            }
+          })
+          .withFailureHandler(function (err) {
+            var finalResultEl = document.getElementById('finalDeployResult');
+            var finalStatusEl = document.getElementById('finalDeployStatus');
+            
+            if (finalResultEl) {
+              finalResultEl.textContent = 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err));
+            }
+            
+            if (finalStatusEl) {
+              finalStatusEl.textContent = 'TEST FAILED';
+              finalStatusEl.className = 'status-badge status-error';
+            }
+            
+            setTestStatusText('Final Deploy Check ERROR - Check console for details');
+          })
+          .testUIBridge('OpenClaw_Analyzer');
+      }
+
+      function runEnvironmentAudit() {
+        setTestStatusText('Running Environment & Transport Audit...');
+        
+        // Create a dedicated result area for the environment audit
+        var auditResult = document.createElement('div');
+        auditResult.className = 'card mt-3';
+        auditResult.innerHTML = `
+          <div class="card-header">
+            Environment & Transport Audit Results
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <strong>Environment Detection:</strong> Checking user session, cookies, and browser compatibility
+            </div>
+            <div class="alert alert-warning">
+              <strong>Transport Layer Test:</strong> Testing google.script.run functionality and data serialization
+            </div>
+            <div class="alert alert-danger">
+              <strong>Data Sanitization:</strong> Applying JSON.parse(JSON.stringify()) deep clean for POJO transfer
+            </div>
+            <div class="alert alert-dark">
+              <strong>Security Test:</strong> Simulating "Ghost Invoice" scenario with FraudulentAgent
+            </div>
+            <pre id="environmentAuditResult" class="test-result">Executing Environment Audit...</pre>
+            <div class="mt-3">
+              <span id="environmentAuditStatus" class="status-badge">Running...</span>
+            </div>
+            <div class="mt-3">
+              <div class="alert alert-secondary">
+                <strong>Note:</strong> This test performs real google.script.run calls to detect environment issues
+                that could cause "PageTransport is not defined" or empty data problems.
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Add to summary section
+        var summaryCard = document.querySelector('.card .card-body #summaryStatus').closest('.card');
+        summaryCard.parentNode.insertBefore(auditResult, summaryCard.nextSibling);
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var resultText = JSON.stringify(res, null, 2);
+            var auditResultEl = document.getElementById('environmentAuditResult');
+            var auditStatusEl = document.getElementById('environmentAuditStatus');
+            
+            if (auditResultEl) {
+              auditResultEl.textContent = resultText;
+            }
+            
+            if (res && res.success) {
+              if (auditStatusEl) {
+                auditStatusEl.textContent = 'ENVIRONMENT HEALTHY';
+                auditStatusEl.className = 'status-badge status-success';
+              }
+              setTestStatusText('Environment Audit PASSED - No transport issues detected!');
+            } else {
+              if (auditStatusEl) {
+                auditStatusEl.textContent = 'ENVIRONMENT ISSUES DETECTED';
+                auditStatusEl.className = 'status-badge status-error';
+              }
+              setTestStatusText('Environment Audit FAILED - Check issues above');
+            }
+          })
+          .withFailureHandler(function (err) {
+            var auditResultEl = document.getElementById('environmentAuditResult');
+            var auditStatusEl = document.getElementById('environmentAuditStatus');
+            
+            if (auditResultEl) {
+              auditResultEl.textContent = 'ERROR: ' + (err && err.message ? err.message : JSON.stringify(err));
+            }
+            
+            if (auditStatusEl) {
+              auditStatusEl.textContent = 'AUDIT FAILED';
+              auditStatusEl.className = 'status-badge status-error';
+            }
+            
+            setTestStatusText('Environment Audit ERROR - Check console for details');
+          })
+          .runEnvironmentAudit('OpenClaw_Analyzer');
+      }
+
+      function runLiveTestStream() {
+        setTestStatusText('Running Live Test Stream...');
+        
+        // Create a dedicated result area for the live test stream
+        var liveStreamResult = document.createElement('div');
+        liveStreamResult.className = 'card mt-3';
+        liveStreamResult.innerHTML = `
+          <div class="card-header">
+            Live Test Stream - UI Bridge Test Suite
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <strong>Visual Logger:</strong> Step-by-step execution with expandable details
+            </div>
+            <div class="alert alert-warning">
+              <strong>Environmental Health:</strong> Real-time environment status monitoring
+            </div>
+            <div class="alert alert-danger">
+              <strong>Ghost Invoice Liar Detection:</strong> Security data transmission verification
+            </div>
+            <div class="alert alert-secondary">
+              <strong>PageTransport Sanity Check:</strong> Dependency conflict detection
+            </div>
+            <div id="liveTestStreamContainer" class="test-stream-container">
+              <div class="text-muted">Executing comprehensive test suite...</div>
+            </div>
+            <div class="mt-3">
+              <span id="liveTestStreamStatus" class="status-badge">Running...</span>
+            </div>
+          </div>
+        `;
+        
+        // Add to summary section
+        var summaryCard = document.querySelector('.card .card-body #summaryStatus').closest('.card');
+        summaryCard.parentNode.insertBefore(liveStreamResult, summaryCard.nextSibling);
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            var liveStreamContainer = document.getElementById('liveTestStreamContainer');
+            var liveStatusEl = document.getElementById('liveTestStreamStatus');
+            
+            if (liveStreamContainer) {
+              // Render the live test stream with expandable steps
+              var streamHTML = renderLiveTestStream(res);
+              liveStreamContainer.innerHTML = streamHTML;
+            }
+            
+            if (liveStatusEl) {
+              if (res && res.success) {
+                liveStatusEl.textContent = 'LIVE STREAM COMPLETE';
+                liveStatusEl.className = 'status-badge status-success';
+              } else {
+                liveStatusEl.textContent = 'STREAM FAILED';
+                liveStatusEl.className = 'status-badge status-error';
+              }
+            }
+            
+            setTestStatusText('Live Test Stream completed - Check results above');
+          })
+          .withFailureHandler(function (err) {
+            var liveStreamContainer = document.getElementById('liveTestStreamContainer');
+            var liveStatusEl = document.getElementById('liveTestStreamStatus');
+            
+            if (liveStreamContainer) {
+              liveStreamContainer.innerHTML = '<div class="alert alert-danger">ERROR: ' + (err && err.message ? err.message : JSON.stringify(err)) + '</div>';
+            }
+            
+            if (liveStatusEl) {
+              liveStatusEl.textContent = 'STREAM ERROR';
+              liveStatusEl.className = 'status-badge status-error';
+            }
+            
+            setTestStatusText('Live Test Stream ERROR - Check console for details');
+          })
+          .runUIBridgeTestSuite();
+      }
+
+      function renderLiveTestStream(testReport) {
+        if (!testReport || !testReport.steps) {
+          return '<div class="alert alert-warning">Invalid test report received</div>';
+        }
+
+        var html = '';
+        
+        // Environmental Health Warning
+        if (testReport.environmentHealth && testReport.environmentHealth.status !== 'HEALTHY') {
+          html += `
+            <div class="alert alert-danger mb-3">
+              <strong>⚠️ DETECTED ENVIRONMENT BLOCKER:</strong> 
+              ${testReport.environmentHealth.issues.join(', ')}
+            </div>
+          `;
+        }
+
+        // PageTransport Sanity Check
+        var pageTransportStep = testReport.steps.find(step => step.name === 'PageTransport Detection');
+        if (pageTransportStep) {
+          if (pageTransportStep.status === 'WARNING') {
+            html += `
+              <div class="alert alert-warning mb-3">
+                <strong>⚠️ PageTransport Detected:</strong> ${pageTransportStep.output}
+              </div>
+            `;
+          } else if (pageTransportStep.status === 'PASS') {
+            html += `
+              <div class="alert alert-success mb-3">
+                <strong>✅ PageTransport Clean:</strong> ${pageTransportStep.output}
+              </div>
+            `;
+          }
+        }
+
+        // Ghost Invoice Liar Detection
+        var liarDetectionStep = testReport.steps.find(step => step.name === 'Ghost Invoice Liar Detection');
+        if (liarDetectionStep) {
+          var liarOutput = liarDetectionStep.output || '';
+          var liarStatus = liarDetectionStep.status;
+          
+          html += `
+            <div class="alert alert-${liarStatus === 'PASS' ? 'success' : 'danger'} mb-3">
+              <strong>Ghost Invoice Liar Detection:</strong><br>
+              ${liarOutput}
+            </div>
+          `;
+        }
+
+        // Test Steps
+        html += '<div class="test-steps">';
+        testReport.steps.forEach(function(step, index) {
+          var statusClass = step.status === 'PASS' ? 'success' : step.status === 'FAIL' ? 'danger' : 'warning';
+          var icon = step.status === 'PASS' ? '✅' : step.status === 'FAIL' ? '❌' : '⚠️';
+          
+          html += `
+            <details class="mb-2">
+              <summary class="d-flex justify-content-between align-items-center p-2 bg-light border rounded">
+                <span class="fw-bold">${icon} Step ${step.step}: ${step.name}</span>
+                <span class="badge bg-${statusClass}">${step.status}</span>
+              </summary>
+              <div class="p-3 border">
+                <div class="row">
+                  <div class="col-md-6">
+                    <strong>Duration:</strong> ${step.duration}<br>
+                    <strong>Input:</strong> <code>${JSON.stringify(step.input, null, 2)}</code>
+                  </div>
+                  <div class="col-md-6">
+                    <strong>Output:</strong> ${step.output}
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <strong>Details:</strong>
+                  <pre class="bg-white p-2 border">${JSON.stringify(step.details, null, 2)}</pre>
+                </div>
+              </div>
+            </details>
+          `;
+        });
+        html += '</div>';
+
+        // Summary
+        if (testReport.summary) {
+          html += `
+            <div class="mt-3 p-3 bg-light border rounded">
+              <h5>Test Summary</h5>
+              <div class="row">
+                <div class="col-md-4">
+                  <strong>Total Steps:</strong> ${testReport.steps.length}
+                </div>
+                <div class="col-md-4">
+                  <strong>Passed:</strong> ${testReport.summary.passedTests}
+                </div>
+                <div class="col-md-4">
+                  <strong>Failed:</strong> ${testReport.summary.failedTests}
+                </div>
+              </div>
+              ${testReport.summary.totalDuration ? `<div class="mt-2"><strong>Total Duration:</strong> ${testReport.summary.totalDuration}</div>` : ''}
+            </div>
+          `;
+        }
+
+        // Recommendations
+        if (testReport.recommendations && testReport.recommendations.length > 0) {
+          html += `
+            <div class="mt-3">
+              <h5>Recommendations</h5>
+              <ul class="list-group">
+                ${testReport.recommendations.map(rec => `<li class="list-group-item">${rec}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        }
+
+        return html;
+      }
+
+      function copyReportToClipboard() {
+        // Collect all test results and status
+        var report = {
+          timestamp: new Date().toISOString(),
+          summary: document.getElementById('summaryStatus').textContent,
+          testResults: {}
+        };
+
+        // Collect individual test results
+        var tests = ['test1', 'test2', 'test3', 'test4', 'test5'];
+        tests.forEach(function(testId) {
+          var statusEl = document.getElementById(testId + 'Status');
+          var resultEl = document.getElementById(testId + 'Result');
+          if (statusEl && resultEl) {
+            report.testResults[testId] = {
+              status: statusEl.textContent,
+              result: resultEl.textContent
+            };
+          }
+        });
+
+        // Collect any additional test results (Final Deploy, Environment Audit, Live Stream)
+        var additionalResults = document.querySelectorAll('.card .card-body pre');
+        additionalResults.forEach(function(pre, index) {
+          var header = pre.closest('.card').querySelector('.card-header');
+          if (header) {
+            report.testResults[header.textContent] = pre.textContent;
+          }
+        });
+
+        var reportText = 'OVERSIGHT-GS Test Report\n' +
+                        '========================\n' +
+                        'Timestamp: ' + report.timestamp + '\n' +
+                        'Summary: ' + report.summary + '\n\n' +
+                        'Test Results:\n' +
+                        '-------------\n';
+
+        Object.keys(report.testResults).forEach(function(key) {
+          reportText += '\n' + key + ':\n';
+          if (typeof report.testResults[key] === 'object') {
+            reportText += '  Status: ' + report.testResults[key].status + '\n';
+            reportText += '  Result:\n' + report.testResults[key].result + '\n';
+          } else {
+            reportText += report.testResults[key] + '\n';
+          }
+        });
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(reportText).then(function() {
+          setTestStatusText('Report copied to clipboard!');
+          // Flash success message
+          setTimeout(function() {
+            setTestStatusText('Test status will appear here...');
+          }, 2000);
+        }).catch(function(err) {
+          console.error('Failed to copy report:', err);
+          setTestStatusText('Failed to copy report - please check browser permissions');
+        });
+      }
+
+      function clearResults() {
+        var tests = ['test1', 'test2', 'test3', 'test4', 'test5'];
+        tests.forEach(function(testId) {
+          setTestStatus(testId, 'Not run', null);
+          setTestResult(testId, 'Click "Run Test" to see results...');
+        });
+        setTestStatusText('Results cleared.');
+        setSummaryStatus('Summary will appear here after running tests...');
+        
+        // Remove final deploy check result if it exists
+        var finalCheckResults = document.querySelectorAll('.card');
+        finalCheckResults.forEach(function(card) {
+          var header = card.querySelector('.card-header');
+          if (header && header.textContent.includes('Final Deploy Check Results')) {
+            card.remove();
+          }
+        });
+        
+        // Remove environment audit result if it exists
+        var auditResults = document.querySelectorAll('.card');
+        auditResults.forEach(function(card) {
+          var header = card.querySelector('.card-header');
+          if (header && header.textContent.includes('Environment & Transport Audit Results')) {
+            card.remove();
+          }
+        });
+        
+        // Remove live test stream result if it exists
+        var liveStreamResults = document.querySelectorAll('.card');
+        liveStreamResults.forEach(function(card) {
+          var header = card.querySelector('.card-header');
+          if (header && header.textContent.includes('Live Test Stream')) {
+            card.remove();
+          }
+        });
+      }
+
+      function initializeEventListeners() {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          console.warn('google.script.run is not available yet');
+          return false;
+        }
+
+        // Individual test buttons
+        document.getElementById('btnTest1').addEventListener('click', () => runPingTest('test1'));
+        document.getElementById('btnTest2').addEventListener('click', () => {
+          var agentName = document.getElementById('agentNameInput').value.trim();
+          runSecurityCheckTest('test2', agentName || 'OpenClaw_Analyzer');
+        });
+        document.getElementById('btnTest3').addEventListener('click', () => runInputValidationTest('test3'));
+        document.getElementById('btnTest4').addEventListener('click', () => runEdgeCaseTest('test4'));
+        document.getElementById('btnTest5').addEventListener('click', () => runPingTest('test5'));
+
+        // Control buttons
+        document.getElementById('btnRunAllTests').addEventListener('click', runAllTests);
+        document.getElementById('btnPingBackend').addEventListener('click', () => runPingTest('test1'));
+        document.getElementById('btnFinalDeployCheck').addEventListener('click', runFinalDeployCheck);
+        document.getElementById('btnEnvironmentAudit').addEventListener('click', runEnvironmentAudit);
+        document.getElementById('btnLiveTestStream').addEventListener('click', runLiveTestStream);
+        document.getElementById('btnCopyReport').addEventListener('click', copyReportToClipboard);
+        document.getElementById('btnClearResults').addEventListener('click', clearResults);
+
+        return true;
+      }
+
+      function onWindowLoad() {
+        if (!initializeEventListeners()) {
+          setTimeout(function() {
+            if (!initializeEventListeners()) {
+              console.error('Failed to initialize event listeners: google.script.run is not available');
+              showError('Unable to connect to server. Please refresh the page.');
+            }
+          }, 1000);
+        }
+      }
+
+      window.addEventListener('load', onWindowLoad);
+    </script>
+  </body>
+</html>

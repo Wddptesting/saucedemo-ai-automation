@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OVERSIGHT-GS – OpenClaw Security Check</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+    <style>
+      :root {
+        --score-high: #28a745;
+        --score-medium: #ffc107;
+        --score-low: #dc3545;
+      }
+
+      body {
+        background-color: #f8f9fa;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+
+      .header-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .header-section h1 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .header-section p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+      }
+
+      .user-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+
+      .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        margin-bottom: 1.5rem;
+      }
+
+      .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+      }
+
+      .score-display {
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+      }
+
+      .risk-badge {
+        font-size: 1.25rem;
+        font-weight: 700;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        display: inline-block;
+        margin-top: 1rem;
+      }
+
+      .risk-low { background-color: #d4edda; color: #155724; border: 2px solid var(--score-high); }
+      .risk-medium { background-color: #fff3cd; color: #856404; border: 2px solid var(--score-medium); }
+      .risk-high { background-color: #f8d7da; color: #721c24; border: 2px solid var(--score-low); }
+
+      .recommendation-item {
+        background: #fff;
+        border-left: 4px solid #007bff;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 4px;
+      }
+
+      .log-row {
+        font-size: 0.9rem;
+      }
+
+      .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 10px;
+      }
+
+      .status-success { background-color: #d4edda; color: #155724; }
+      .status-error { background-color: #f8d7da; color: #721c24; }
+      .status-security { background-color: #fff3cd; color: #856404; }
+
+      .loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: transform 0.2s;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .alert {
+        border: none;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h1>OVERSIGHT-GS – OpenClaw Security Check</h1>
+            <p class="mb-0">Secure your OpenClaw agent in 3 clicks</p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <div class="user-badge">
+              User:
+              <span id="maskedUserEmail"><?= userEmail || 'Anonymous' ?></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+      <!-- Panel 1: Choose Agent -->
+      <div class="card">
+        <div class="card-header">
+          1. Choose your agent
+        </div>
+        <div class="card-body">
+          <div class="row align-items-end">
+            <div class="col-md-6">
+              <label for="agentNameInput" class="form-label">Agent Name</label>
+              <input type="text" class="form-control" id="agentNameInput"
+                     placeholder="OpenClaw_Analyzer" value="OpenClaw_Analyzer">
+            </div>
+            <div class="col-md-6 text-md-end">
+              <button class="btn btn-primary me-2" id="btnRunSecurityCheck">
+                Run Security Check
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <div id="errorAlert" class="alert alert-danger d-none" role="alert">
+        <span id="errorMessage"></span>
+      </div>
+
+      <!-- Panel 2: Security Score -->
+      <div class="card">
+        <div class="card-header">
+          2. Security Score
+        </div>
+        <div class="card-body text-center">
+          <div id="scoreSection" class="d-none">
+            <div class="score-display" id="scoreDisplay">0 / 10</div>
+            <div id="riskBadge" class="risk-badge">Risk: LOW</div>
+            <div class="mt-3">
+              <div class="alert alert-secondary">
+                <strong>Token Statistics:</strong>
+                <span id="tokenStats">-</span>
+              </div>
+            </div>
+            <p class="text-muted mt-2">
+              Based on your agent's recent activity and security patterns
+            </p>
+          </div>
+          <div id="scorePlaceholder" class="text-muted">
+            Run a security check to see your agent's score
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Recommendations -->
+      <div class="card">
+        <div class="card-header">
+          3. Recommendations
+        </div>
+        <div class="card-body">
+          <div id="recommendationsContainer" class="d-none">
+            <div id="recommendationsList"></div>
+          </div>
+          <div id="recommendationsPlaceholder" class="text-muted">
+            Recommendations will appear here after a security check.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS (optional for styling, not required for logic) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      (function ensureCorrectHost() {
+        // Web App beží na *.googleusercontent.com
+        var host = window.location.host || '';
+        if (!host.includes('script.googleusercontent.com')) {
+          console.warn('Not running in deployed Web App context, google.script.run may not work here.');
+        }
+      })();
+
+      function showError(message) {
+        var alertEl = document.getElementById('errorAlert');
+        var msgEl = document.getElementById('errorMessage');
+        if (!alertEl || !msgEl) return;
+        msgEl.textContent = message || 'Unexpected error';
+        alertEl.classList.remove('d-none');
+      }
+
+      function hideError() {
+        var alertEl = document.getElementById('errorAlert');
+        if (!alertEl) return;
+        alertEl.classList.add('d-none');
+      }
+
+      function setLoading(show) {
+        var body = document.body;
+        var runCheckBtn = document.getElementById('btnRunSecurityCheck');
+        if (show) {
+          body.classList.add('loading');
+          if (runCheckBtn) {
+            runCheckBtn.disabled = true;
+            runCheckBtn.textContent = 'Analyzing...';
+          }
+        } else {
+          body.classList.remove('loading');
+          if (runCheckBtn) {
+            runCheckBtn.disabled = false;
+            runCheckBtn.textContent = 'Run Security Check';
+          }
+        }
+      }
+
+      function renderAssessment(result) {
+        setLoading(false);
+        hideError();
+
+        console.log('ASSESSMENT RESULT:', result);
+
+        if (!result) {
+          showError('Backend returned no data from getAgentSecurityAssessmentForWeb.');
+          return;
+        }
+
+        if (result.success === false) {
+          showError(result.errorMessage || result.error || 'Backend error in getAgentSecurityAssessmentForWeb.');
+          return;
+        }
+
+        var scoreSection = document.getElementById('scoreSection');
+        var scorePlaceholder = document.getElementById('scorePlaceholder');
+        var scoreDisplay = document.getElementById('scoreDisplay');
+        var riskBadge = document.getElementById('riskBadge');
+        var tokenStatsEl = document.getElementById('tokenStats');
+
+        if (scoreSection && scorePlaceholder) {
+          scoreSection.classList.remove('d-none');
+          scorePlaceholder.classList.add('d-none');
+        }
+
+        if (scoreDisplay) {
+          scoreDisplay.textContent = (result.score || 0) + ' / 10';
+        }
+
+        if (riskBadge) {
+          riskBadge.textContent = 'Risk: ' + (result.riskLevel || 'UNKNOWN');
+          riskBadge.classList.remove('risk-low', 'risk-medium', 'risk-high');
+          var level = (result.riskLevel || '').toUpperCase();
+          if (level === 'LOW') riskBadge.classList.add('risk-low');
+          else if (level === 'MEDIUM') riskBadge.classList.add('risk-medium');
+          else if (level === 'HIGH') riskBadge.classList.add('risk-high');
+        }
+
+        if (tokenStatsEl) {
+          tokenStatsEl.textContent = result.tokenStats || 'No token statistics available.';
+        }
+
+        var recContainer = document.getElementById('recommendationsContainer');
+        var recPlaceholder = document.getElementById('recommendationsPlaceholder');
+        var recList = document.getElementById('recommendationsList');
+
+        if (recContainer && recPlaceholder && recList) {
+          recList.innerHTML = '';
+          var recs = result.recommendations || [];
+          if (recs.length > 0) {
+            recContainer.classList.remove('d-none');
+            recPlaceholder.classList.add('d-none');
+            // Show only the first recommendation
+            var div = document.createElement('div');
+            div.className = 'recommendation-item';
+            div.textContent = recs[0];
+            recList.appendChild(div);
+          } else {
+            recContainer.classList.add('d-none');
+            recPlaceholder.classList.remove('d-none');
+          }
+        }
+
+        // Show last activity if available
+        if (result.lastActivity) {
+          var lastActivityEl = document.createElement('div');
+          lastActivityEl.className = 'mt-2 text-muted small';
+          lastActivityEl.textContent = 'Last activity: ' + result.lastActivity;
+          var cardBody = document.querySelector('.card-body.text-center');
+          if (cardBody) {
+            cardBody.appendChild(lastActivityEl);
+          }
+        }
+      }
+
+
+      function onRunSecurityCheck() {
+        hideError();
+        setLoading(true);
+
+        var agentInput = document.getElementById('agentNameInput');
+        var agentName = agentInput ? agentInput.value.trim() : '';
+        if (!agentName) {
+          setLoading(false);
+          showError('Please enter an agent name.');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            console.log('SUCCESS:', res);
+            renderAssessment(res);
+          })
+          .withFailureHandler(function (err) {
+            setLoading(false);
+            console.log('FAIL:', err);
+            showError(
+              'Apps Script error: ' +
+              (err && err.message ? err.message : JSON.stringify(err))
+            );
+          })
+          .getAgentSecurityAssessmentForWeb(agentName);
+      }
+
+      function initializeEventListeners() {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          console.warn('google.script.run is not available yet');
+          return false;
+        }
+
+        var runCheckBtn = document.getElementById('btnRunSecurityCheck');
+
+        if (runCheckBtn) runCheckBtn.addEventListener('click', onRunSecurityCheck);
+
+        return true;
+      }
+
+      /**
+       * Mask email address for privacy
+       * @param {string} email - Email to mask
+       * @returns {string} Masked email
+       */
+      function maskEmail(email) {
+        if (!email || typeof email !== 'string') {
+          return 'Anonymous';
+        }
+        
+        // Don't mask if it's already a placeholder
+        if (email.includes('your-email') || email.includes('example.com') || email === 'Anonymous') {
+          return email;
+        }
+        
+        try {
+          var parts = email.split('@');
+          if (parts.length !== 2) return email;
+          
+          var localPart = parts[0];
+          var domain = parts[1];
+          
+          // Mask local part: show first and last character, mask the rest
+          if (localPart.length <= 2) {
+            return '*@' + domain;
+          }
+          
+          var maskedLocal = localPart[0] + '*'.repeat(localPart.length - 2) + localPart[localPart.length - 1];
+          
+          return maskedLocal + '@' + domain;
+        } catch (e) {
+          return email;
+        }
+      }
+
+      function onWindowLoad() {
+        // Mask the user email for privacy
+        var userEmailElement = document.getElementById('maskedUserEmail');
+        if (userEmailElement) {
+          var originalEmail = userEmailElement.textContent.trim();
+          var maskedEmail = maskEmail(originalEmail);
+          userEmailElement.textContent = maskedEmail;
+        }
+        
+        if (!initializeEventListeners()) {
+          // Retry after a short delay if google.script.run is not ready
+          setTimeout(function() {
+            if (!initializeEventListeners()) {
+              console.error('Failed to initialize event listeners: google.script.run is not available');
+              showError('Unable to connect to server. Please refresh the page.');
+            }
+          }, 1000);
+        }
+      }
+
+      window.addEventListener('load', onWindowLoad);
+    </script>
+  </body>
+</html>
