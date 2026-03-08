@@ -1,0 +1,11 @@
+node_modules/
+test-results/
+*.png
+.DS_Store
+playwright-report/
+*.log
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
