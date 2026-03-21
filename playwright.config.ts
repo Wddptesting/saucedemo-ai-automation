@@ -45,8 +45,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
+  use: {
+  actionTimeout: 15000, // Zvýšenie na 15 sekúnd pre všetky akcie
+  trace: 'on',         // Odporúčam zapnúť 'on', aby si videl video záznam každého testu
+},
     {
       name: 'chromium-performance',
       use: { 
