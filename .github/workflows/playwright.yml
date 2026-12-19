@@ -31,7 +31,7 @@ jobs:
     - name: Run tests
       run: npx playwright test ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
     - name: Upload snapshots
-      if: ${{ inputs.update_snapshots }}
+      if: ${{ always() && inputs.update_snapshots }}
       uses: actions/upload-artifact@v4
       with:
         name: linux-snapshots
