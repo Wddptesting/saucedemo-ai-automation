@@ -1,5 +1,5 @@
 {
-  "name": "desktop",
+  "name": "saucedemo-ai-automation",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -17,7 +17,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.58.2",
