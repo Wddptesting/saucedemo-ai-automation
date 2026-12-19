@@ -20,7 +20,7 @@ export class CheckoutPage {
     this.continueButton = page.locator('[data-test="continue"]');
     this.finishButton = page.locator('[data-test="finish"]');
     this.successMessage = page.locator('[data-test="complete-header"]');
-    this.cartItems = page.locator('[data-test="inventory-item-name"]');
+    this.cartItems = page.locator('[data-test="cart-list"] [data-test="inventory-item-name"]');
   }
 
   async proceedToCheckout(): Promise<void> {
@@ -54,29 +54,23 @@ export class CheckoutPage {
   }
 
   async isCheckoutPageVisible(): Promise<boolean> {
-    return await this.firstNameInput.isVisible();
+    await this.firstNameInput.waitFor({ state: 'visible' });
+    return true;
   }
 
   async isCheckoutOverviewVisible(): Promise<boolean> {
-    return await this.finishButton.isVisible();
+    await this.finishButton.waitFor({ state: 'visible' });
+    return true;
   }
 
   async isCheckoutCompleteVisible(): Promise<boolean> {
-    return await this.successMessage.isVisible();
+    await this.successMessage.waitFor({ state: 'visible' });
+    return true;
   }
 
   async getCartItems(): Promise<string[]> {
-    const itemNames: string[] = [];
-    const items = await this.cartItems.all();
-    
-    for (const item of items) {
-      const name = await item.textContent();
-      if (name) {
-        itemNames.push(name);
-      }
-    }
-    
-    return itemNames;
+    await this.cartItems.first().waitFor({ state: 'visible' });
+    return await this.cartItems.allTextContents();
   }
 
   async getTotalPrice(): Promise<string> {
