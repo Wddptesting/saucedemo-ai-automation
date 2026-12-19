@@ -761,3 +761,23 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Built with ❤️ using Playwright and TypeScript**
 >>>>>>> 2f74857 (feat: complete MIT-grade automation framework for SauceDemo)
+
+## CI repair and test stabilisation (19 Dec 2026)
+
+### Visual tests
+- `c96182c` Fixed `.gitignore` so Git tracks baseline snapshots in `tests/**/*-snapshots/` while other `.png` files stay ignored.
+- `a9eaffc` Added Linux baseline snapshots (`-chromium-linux.png`) generated in GitHub Actions, so visual tests run in CI, not only on macOS.
+
+### Configuration and GitHub Actions
+- `c7814ce` Fixed a syntax error in `playwright.config.ts` (the `chromium` project now uses `devices['Desktop Chrome']`), reworked the workflow with manual dispatch and an `update_snapshots` option, and removed the unused root `playwright.yml`.
+- `848c21c` Install only the Chromium browser, without system dependencies.
+- `43ffbb7` Pinned the runner to `ubuntu-24.04` for Playwright support.
+- `f86cc31` The snapshots artifact is uploaded even when tests fail.
+
+### Test stability
+- `3169f67` Removed race conditions in the SauceDemo SPA:
+  - `goToCart()` waits for `/cart.html`,
+  - cart items are read only from the `cart-list` element,
+  - checkout page checks wait for the element to appear instead of a one-shot `isVisible()` check.
+
+**Result:** CI run #15 green, 23 tests passed, 3 skipped, 0 failed.
