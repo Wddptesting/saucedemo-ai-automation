@@ -1,7 +1,7 @@
 {
   "name": "saucedemo-ai-automation",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright and TypeScript test automation for SauceDemo, with Page Object Model, visual regression and GitHub Actions CI",
   "main": "index.js",
   "directories": {
     "doc": "docs"
